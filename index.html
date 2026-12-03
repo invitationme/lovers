@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DarijaAI Studio Pro | ستوديو المسلسلات السينمائية بالذكاء الاصطناعي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+            en: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#07070a',
+            panel: '#101016',
+            surface: '#181822',
+            gold: '#f59e0b',
+            crimson: '#e11d48',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #07070a;
+      color: #f8fafc;
+      font-family: 'Cairo', 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: rgba(16, 16, 22, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .gold-glow {
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.15);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07070a; }
+    ::-webkit-scrollbar-thumb { background: #272736; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500 selection:text-black">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 via-rose-600 to-purple-700 flex items-center justify-center shadow-lg shadow-amber-500/20">
+          <i class="fa-solid fa-clapperboard text-white text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-black tracking-tight bg-gradient-to-r from-white via-amber-200 to-amber-500 bg-clip-text text-transparent">
+              DarijaAI Studio Pro
+            </h1>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              100% FREE
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400">إخراج مسلسلات AI سينمائية (3D / Live-Action) بالدارجة والإنجليزية</p>
+        </div>
+      </div>
+
+      <!-- Workflow Stepper Tabs -->
+      <nav class="flex items-center gap-1.5 bg-obsidian/90 p-1.5 rounded-2xl border border-white/10 overflow-x-auto max-w-full">
+        <button data-tab="director" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-md">
+          <i class="fa-solid fa-masks-theater"></i>
+          <span>1. الأبطال والمشهد</span>
+        </button>
+        <button data-tab="script" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-300 hover:text-white hover:bg-white/5">
+          <i class="fa-solid fa-scroll"></i>
+          <span>2. السيناريو والحوار</span>
+        </button>
+        <button data-tab="cinema" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-300 hover:text-white hover:bg-white/5">
+          <i class="fa-solid fa-film"></i>
+          <span>3. العرض والتصدير</span>
+        </button>
+        <button data-tab="vault" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-300 hover:text-white hover:bg-white/5">
+          <i class="fa-solid fa-box-archive"></i>
+          <span>4. الحلقات (<span id="vault-badge-count">0</span>)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT/MAIN WORKSPACE (8 Cols on Desktop) -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- ======================================================= -->
+        <!-- STEP 1: CAST & VISUAL SCENE DIRECTOR                    -->
+        <!-- ======================================================= -->
+        <section id="panel-director" class="studio-panel space-y-6">
+          <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+              <div>
+                <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                  <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+                  مخرج الشخصيات والمشهد السينمائي (Dual-Character Director)
+                </h2>
+                <p class="text-xs text-slate-400 mt-0.5">حدد تفاصيل البطل والبطلة، المكان، وجودة التصوير (UE5 3D / Live-Action)</p>
+              </div>
+              <button id="btn-randomize-cast" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-amber-300 border border-white/10 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-dice"></i> تشكيلة عشوائية
+              </button>
+            </div>
+
+            <!-- Names -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-rose-300 mb-1.5">اسم البطل (Hero)</label>
+                <input id="input-hero-name" type="text" value="كاي" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-amber-300 mb-1.5">اسم البطلة (Heroine)</label>
+                <input id="input-heroine-name" type="text" value="لونا" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- Appearance & Setting Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">مظهر البطل (Hero Appearance & Attire)</label>
+                <select id="select-hero-style" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none">
+                  <option value="tall pale dark-fantasy warrior man with long flowing crimson red hair, battle scars, open dark burgundy shirt and iron wrist chains">محارب فانتازيا بشعر أحمر طويل وسلاسل حديدية</option>
+                  <option value="handsome cold-blooded Moroccan billionaire CEO in a tailored black suit with intense sharp eyes">ملياردير غامض ببدلة سوداء فاخرة ونظرة حادة</option>
+                  <option value="royal medieval prince in dark silver armor and crimson velvet cape">أمير ملكي بدرع فضي وعباءة قرمزية</option>
+                  <option value="rebellious futuristic cyberpunk fighter in a dark leather jacket with glowing neon accents">متمرد مستقبلي بسترة جلدية وأضواء نيون</option>
+                  <option value="charismatic young Moroccan man in a dark modern coat under evening lights">شاب مغربي أنيق بمعطف داكن في المساء</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">مظهر البطلة (Heroine Appearance & Attire)</label>
+                <select id="select-heroine-style" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none">
+                  <option value="a young woman with long dark hair wearing a white collared shirt, dark pleated skirt, and black backpack standing face-to-face with him">طالبة شابة بقميص أبيض وتنورة داكنة وحقيبة ظهر</option>
+                  <option value="an elegant Moroccan noblewoman in an intricate emerald and gold royal caftan gown">أميرة مغربية راقية بقفطان ملكي زمردي وذهبي</option>
+                  <option value="a fierce young woman in a sleek black leather jacket looking up defiantly">شابة جريئة بسترة جلدية ونظرة تحدي</option>
+                  <option value="an enchanted maiden in a flowing white silk dress with silver jewelry">فتاة ساحرة بفستان حريري أبيض</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">موقع التصوير (Cinematic Setting)</label>
+                <select id="select-setting" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none">
+                  <option value="standing outdoors in an ancient stone plaza surrounded by a blurred crowd under dramatic overcast sky with volumetric sunbeams">ساحة حجرية قديمة وسط حشد ضبابي وأشعة شمس درامية</option>
+                  <option value="inside a grand candle-lit gothic castle hall with towering arches and mist">قاعة قصر فخم بإضاءة الشموع والضباب</option>
+                  <option value="on a rain-soaked neon rooftop overlooking a dark modern city at midnight">سطح ناطحة سحاب تحت المطر ليلاً</option>
+                  <option value="in a traditional Moroccan riad courtyard at sunset with warm golden lanterns">فناء رياض مغربي تقليدي وقت الغروب والفوانيس</option>
+                  <option value="inside a luxury modern penthouse office with panoramic night city lights">مكتب بانورامي فاخر يطل على المدينة ليلاً</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">أسلوب الإخراج البصري (Render Style)</label>
+                <select id="select-render-style" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none">
+                  <option value="hyper-realistic 3D CGI live-action drama film still, Unreal Engine 5 Metahuman quality, shallow depth of field">3D سينمائي واقعي (DramaWave / UE5 Metahuman)</option>
+                  <option value="8k live-action cinema movie frame shot on ARRI Alexa, dramatic rim lighting, emotional tension">تصوير سينمائي Live-Action واقعي 8K</option>
+                  <option value="epic dark fantasy film still, volumetric god rays, rich shadows, ultra-detailed textures">ملحمة فانتازيا مظلمة بإضاءة درامية</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Custom Prompt Refinement -->
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">توجيهات إضافية للمشهد (Optional Custom Prompt Refinement)</label>
+              <input id="input-custom-prompt" type="text" placeholder="مثلاً: نظرة تحدي قريبة، رياح تحرك الشعر، مطر خفيف، إضاءة ذهبية..." class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none">
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button id="btn-generate-scene-visual" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-600 to-purple-600 hover:brightness-110 text-white font-black text-sm shadow-lg shadow-rose-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-camera-retro"></i>
+                <span>توليد المشهد بالذكاء الاصطناعي (9:16)</span>
+              </button>
+              <button id="btn-save-cast" class="py-3.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 text-amber-300 font-bold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-bookmark"></i>
+                <span>حفظ فـ Cast</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Reusable Cast Library -->
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-black text-white flex items-center gap-2">
+                  <i class="fa-solid fa-users text-amber-400"></i>
+                  مكتبة الأبطال والمشاهد الجاهزة (Cast Library)
+                </h3>
+                <p class="text-xs text-slate-400">اضغط على أي ثنائي درامي لاختياره فوراً في مسلسل جديد</p>
+              </div>
+            </div>
+            <div id="cast-library-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STEP 2: INTERACTIVE SCRIPT & DIALOGUE EDITOR            -->
+        <!-- ======================================================= -->
+        <section id="panel-script" class="studio-panel hidden space-y-6">
+          <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+              <div>
+                <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                  <i class="fa-solid fa-feather-pointed text-rose-400"></i>
+                  كاتب ومعدل السيناريو الدرامي (Darija & English)
+                </h2>
+                <p class="text-xs text-slate-400 mt-0.5">أنشئ حواراً مشوقاً بين البطل والبطلة وعدّل كل مشهد وحركة الكاميرا</p>
+              </div>
+              <span id="script-ep-indicator" class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-black">
+                الحلقة 1
+              </span>
+            </div>
+
+            <!-- Continuity Alert Banner (when continuing a series) -->
+            <div id="continuity-banner" class="hidden p-3.5 rounded-2xl bg-rose-950/50 border border-rose-500/40 flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-0.5">
+                <span class="text-xs font-black text-rose-300 flex items-center gap-1.5">
+                  <i class="fa-solid fa-link"></i> وضع تكملة السلسلة نشط:
+                </span>
+                <p id="continuity-text" class="text-xs text-slate-300"></p>
+              </div>
+              <button id="btn-reset-series" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white">
+                بدء سلسلة جديدة
+              </button>
+            </div>
+
+            <!-- Series Metadata -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">عنوان المسلسل (Series Title)</label>
+                <input id="input-series-title" type="text" value="أسير الظلال - Shadow Chains" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">لغة الحوار (Dialogue Language)</label>
+                <select id="select-language" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none">
+                  <option value="darija">الدارجة المغربية (Moroccan Darija)</option>
+                  <option value="english">English (DramaWave Viral Style)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">تصنيف القصة (Drama Preset)</label>
+                <select id="select-genre" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none">
+                  <option value="fantasy-warrior">فانتازيا: المحارب المقيد والطالبة</option>
+                  <option value="secret-billionaire">دراما: الملياردير المتخفي والانتقام</option>
+                  <option value="royal-betrayal">تاريخي: خيانة القصر والعرش المفقود</option>
+                  <option value="moroccan-mystery">مغربي: أسرار الرياض والماضي الغامض</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Plot Input -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-bold text-slate-300">فكرة أو أحداث الحلقة (Episode Plot / Hook)</label>
+                <button id="btn-suggest-plot" class="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1">
+                  <i class="fa-solid fa-lightbulb"></i> اقتراح حبكة جاهزة
+                </button>
+              </div>
+              <textarea id="input-plot" rows="2" placeholder="اكتب ملخص المشهد أو الصراع بين البطل والبطلة..." class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none"></textarea>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button id="btn-generate-script" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 hover:brightness-110 text-white font-black text-sm shadow-lg shadow-rose-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>توليد حوار الحلقة بالذكاء الاصطناعي</span>
+              </button>
+              <button id="btn-load-preset-script" class="py-3.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 font-bold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-bolt text-amber-400"></i>
+                <span>سيناريو جاهز فوري</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Scene-by-Scene Interactive Editor -->
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+              <div>
+                <h3 id="editor-episode-heading" class="text-base sm:text-lg font-black text-white">مشاهد الحلقة (Scene Editor)</h3>
+                <p class="text-xs text-slate-400">يمكنك تعديل المتكلم، النص، حركة الكاميرا، أو توليد صورة خاصة لكل مشهد</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-add-scene" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white flex items-center gap-1.5">
+                  <i class="fa-solid fa-plus text-emerald-400"></i> إضافة مشهد
+                </button>
+                <button id="btn-gen-all-scene-images" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                  <i class="fa-solid fa-images"></i> صور لكل المشاهد
+                </button>
+              </div>
+            </div>
+
+            <div id="scenes-editor-list" class="space-y-3"></div>
+
+            <!-- Next Episode Continuity Trigger -->
+            <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <span class="text-xs text-slate-400">انتهيت من تعديل المشاهد؟ احفظ الحلقة أو انتقل للحلقة الموالية:</span>
+              <div class="flex items-center gap-2">
+                <button id="btn-save-episode-script" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-amber-300 text-xs font-extrabold flex items-center gap-1.5">
+                  <i class="fa-solid fa-floppy-disk"></i> حفظ الحلقة
+                </button>
+                <button id="btn-continue-next-ep-script" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md">
+                  <i class="fa-solid fa-forward-step"></i> كمل الحلقة الجاية
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STEP 3: CINEMA CONTROLS & WEBM VIDEO EXPORTER           -->
+        <!-- ======================================================= -->
+        <section id="panel-cinema" class="studio-panel hidden space-y-6">
+          <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div class="border-b border-white/10 pb-4">
+              <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-amber-400"></i>
+                إعدادات الصوت، الموسيقى الدرامية وتصدير الفيديو (Pro Export)
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">تحكم في أصوات الشخصيات، الخلفية الموسيقية، وصدّر الحلقة كملف فيديو `.webm` جاهز للنشر</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-obsidian border border-white/10 space-y-3">
+                <h3 class="text-sm font-black text-white flex items-center gap-2">
+                  <i class="fa-solid fa-microphone-lines text-rose-400"></i>
+                  إعدادات الصوت والتمثيل (Voice & Audio)
+                </h3>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-slate-300">قراءة الحوار بصوتين (البطل / البطلة)</span>
+                  <input id="toggle-tts" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded">
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-slate-300">موسيقى درامية سينمائية في الخلفية</span>
+                  <input id="toggle-ambient-music" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded">
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">نبرة صوت البطل (Hero Voice Tone)</label>
+                  <select id="select-hero-voice" class="w-full px-3 py-2 rounded-xl bg-surface border border-white/10 text-xs text-white">
+                    <option value="deep">صوت عميق وغامض (Deep Dramatic)</option>
+                    <option value="intense">صوت حاد وسريع (Intense Action)</option>
+                    <option value="calm">صوت هادئ وواثق (Calm Noble)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-obsidian border border-white/10 space-y-3">
+                <h3 class="text-sm font-black text-white flex items-center gap-2">
+                  <i class="fa-solid fa-video text-emerald-400"></i>
+                  تصدير الفيديو النهائي (WebM Video Render)
+                </h3>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                  يتم دمج جميع المشاهد بحركة الكاميرا (Ken Burns Zoom/Pan)، انتقالات ناعمة، والترجمة المدمجة في ملف فيديو عمودي عالي الجودة.
+                </p>
+                <button id="btn-export-webm" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:brightness-110 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 cursor-pointer">
+                  <i class="fa-solid fa-download"></i>
+                  <span>تصدير وتحميل الفيديو (.webm)</span>
+                </button>
+                <div id="export-progress-wrap" class="hidden space-y-1.5">
+                  <div class="flex justify-between text-[11px] font-bold text-amber-300">
+                    <span id="export-status-text">جاري معالجة المشاهد...</span>
+                    <span id="export-percent-text">0%</span>
+                  </div>
+                  <div class="w-full h-2 bg-surface rounded-full overflow-hidden">
+                    <div id="export-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-500 w-0 transition-all duration-150"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Timeline Selector -->
+            <div class="space-y-2.5">
+              <h3 class="text-xs font-black uppercase tracking-wider text-slate-400">الخط الزمني لمشاهد الحلقة (Click to Preview Scene)</h3>
+              <div id="cinema-timeline-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STEP 4: SERIES & EPISODES VAULT                         -->
+        <!-- ======================================================= -->
+        <section id="panel-vault" class="studio-panel hidden space-y-6">
+          <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+              <div>
+                <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                  <i class="fa-solid fa-box-archive text-amber-400"></i>
+                  مكتبة المسلسلات والحلقات المحفوظة (Series Vault)
+                </h2>
+                <p class="text-xs text-slate-400 mt-0.5">شاهد حلقاتك المحفوظة أو اضغط على "كمل الحلقة الجاية" لتوليد الحلقة الموالية تلقائياً</p>
+              </div>
+            </div>
+
+            <div id="vault-episodes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- RIGHT STICKY COLUMN: LIVE 9:16 VERTICAL CINEMA PREVIEW    -->
+      <!-- ========================================================= -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-20">
+        <div class="glass-panel gold-glow rounded-3xl p-4 flex flex-col items-center space-y-3.5">
+          
+          <!-- Top Bar -->
+          <div class="w-full flex items-center justify-between px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+              <span class="text-xs font-black text-white">معاينة البث السينمائي 9:16</span>
+            </div>
+            <span id="preview-aspect-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              HD Vertical
+            </span>
+          </div>
+
+          <!-- 9:16 HTML5 Canvas Stage -->
+          <div class="relative w-full max-w-[310px] aspect-[9/16] rounded-2xl overflow-hidden bg-black border border-white/15 shadow-2xl">
+            <canvas id="cinema-canvas" width="540" height="960" class="w-full h-full object-cover block"></canvas>
+
+            <!-- Loading Overlay for AI Image Generation -->
+            <div id="canvas-loading-overlay" class="hidden absolute inset-0 bg-obsidian/90 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center z-20">
+              <div class="w-12 h-12 rounded-full border-4 border-amber-500/30 border-t-amber-400 animate-spin mb-3"></div>
+              <p class="text-sm font-black text-white">جاري إخراج المشهد بالذكاء الاصطناعي...</p>
+              <p class="text-[11px] text-slate-400 mt-1">توليد الأبطال، الإضاءة الدرامية، وزاوية التصوير</p>
+            </div>
+          </div>
+
+          <!-- Player Controls -->
+          <div class="w-full max-w-[310px] flex items-center gap-2">
+            <button id="btn-prev-scene" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition" title="المشهد السابق">
+              <i class="fa-solid fa-backward-step"></i>
+            </button>
+            <button id="btn-play-toggle" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 transition cursor-pointer">
+              <i id="play-toggle-icon" class="fa-solid fa-play"></i>
+              <span id="play-toggle-text">تشغيل الحلقة</span>
+            </button>
+            <button id="btn-next-scene" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition" title="المشهد التالي">
+              <i class="fa-solid fa-forward-step"></i>
+            </button>
+          </div>
+
+          <!-- Quick Actions Footer -->
+          <div class="w-full max-w-[310px] grid grid-cols-2 gap-2 pt-1 border-t border-white/10">
+            <button id="btn-quick-save" class="py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-[11px] font-bold text-amber-300 flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-bookmark"></i> حفظ فالمكتبة
+            </button>
+            <button id="btn-quick-next-ep" class="py-2 px-3 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-[11px] font-extrabold text-rose-200 flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-forward"></i> كمل الحلقة الجاية
+            </button>
+          </div>
+
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODULAR ES6+ DRAMA STUDIO ENGINE                          -->
+  <!-- ========================================================= -->
+  <script>
+    const GEMINI_API_KEY = "";
+
+    // ---------------------------------------------------------
+    // 1. BUILT-IN CAST & DRAMA PRESETS (ZERO BROKEN IMAGES)
+    // ---------------------------------------------------------
+    const BUILTIN_CAST_PRESETS = [
+      {
+        id: 'cast-shadow-chains',
+        duoName: 'كاي & لونا',
+        heroName: 'كاي',
+        heroineName: 'لونا',
+        tag: 'فانتازيا مظلمة',
+        prompt: 'Hyper-realistic 3D CGI live-action fantasy drama film still, Unreal Engine 5 Metahuman quality, tall pale dark-fantasy warrior man with long flowing crimson red hair, battle scars, open dark burgundy shirt and iron wrist chains standing face-to-face with a young woman in a white collared shirt, dark pleated skirt and black backpack in an ancient stone plaza surrounded by a blurred crowd under dramatic overcast sky with volumetric sunbeams, 9:16 vertical cinematic frame',
+        image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=720&q=85'
+      },
+      {
+        id: 'cast-billionaire-secret',
+        duoName: 'آدم & سلمى',
+        heroName: 'آدم',
+        heroineName: 'سلمى',
+        tag: 'ملياردير وانتقام',
+        prompt: 'Hyper-realistic live-action modern drama movie still shot on ARRI Alexa, handsome cold-blooded billionaire CEO in a tailored black suit standing under rain on a neon-lit rooftop at night facing a fierce young woman in a sleek leather jacket, dramatic rim lighting, 9:16 vertical frame',
+        image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=720&q=85'
+      },
+      {
+        id: 'cast-royal-palace',
+        duoName: 'طارق & ياسمين',
+        heroName: 'طارق',
+        heroineName: 'ياسمين',
+        tag: 'دراما ملكية',
+        prompt: 'Hyper-realistic 3D live-action historical romance drama still, royal medieval prince in dark silver armor and crimson velvet cape facing an elegant noblewoman in an emerald and gold royal gown inside a candle-lit grand stone castle hall with mist, 9:16 vertical frame',
+        image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=720&q=85'
+      },
+      {
+        id: 'cast-moroccan-riad',
+        duoName: 'ياسين & كنزة',
+        heroName: 'ياسين',
+        heroineName: 'كنزة',
+        tag: 'دراما مغربية',
+        prompt: 'Hyper-realistic live-action Moroccan drama film still, charismatic young Moroccan man in a dark modern coat facing an elegant Moroccan woman in a traditional riad courtyard at sunset with warm golden lanterns, emotional gaze, 8k cinematic 9:16 vertical frame',
+        image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=720&q=85'
+      },
+      {
+        id: 'cast-cyber-casa',
+        duoName: 'زايد & نادية',
+        heroName: 'زايد',
+        heroineName: 'نادية',
+        tag: 'خيال علمي',
+        prompt: 'Hyper-realistic 3D sci-fi drama film frame, rebellious futuristic cyber fighter in a leather jacket with glowing neon accents standing with a fierce young woman in a rainy neon-lit futuristic alley, Unreal Engine 5 cinematic rendering, 9:16 vertical frame',
+        image: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=720&q=85'
+      }
+    ];
+
+    const FALLBACK_IMAGES = BUILTIN_CAST_PRESETS.map(p => p.image);
+
+    // ---------------------------------------------------------
+    // 2. AMBIENT CINEMA SYNTHESIZER (WEB AUDIO API)
+    // ---------------------------------------------------------
+    class AmbientDramaAudio {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.nodes = [];
+      }
+
+      start() {
+        if (this.isPlaying) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!this.ctx) this.ctx = new AudioCtx();
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+
+          const masterGain = this.ctx.createGain();
+          masterGain.gain.setValueAtTime(0.045, this.ctx.currentTime);
+          masterGain.connect(this.ctx.destination);
+
+          // Deep cinematic pad chord (D minor atmospheric drone)
+          const freqs = [73.42, 110.0, 146.83, 174.61];
+          freqs.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(320, this.ctx.currentTime);
+
+            osc.connect(filter);
+            filter.connect(masterGain);
+            osc.start();
+            this.nodes.push(osc);
+          });
+
+          this.isPlaying = true;
+        } catch (e) {
+          // AudioContext blocked or unsupported
+        }
+      }
+
+      stop() {
+        this.nodes.forEach(osc => {
+          try { osc.stop(); osc.disconnect(); } catch (e) {}
+        });
+        this.nodes = [];
+        this.isPlaying = false;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 3. MAIN APPLICATION CONTROLLER & CANVAS CINEMA ENGINE
+    // ---------------------------------------------------------
+    class DramaStudioApp {
+      constructor() {
+        this.storageKeys = {
+          cast: 'darija_pro_cast_v1',
+          episodes: 'darija_pro_episodes_v1'
+        };
+
+        this.state = {
+          activeTab: 'director',
+          castLibrary: [],
+          selectedCast: null,
+          episodesVault: [],
+          currentEpisode: null,
+          nextEpisodeNum: 1,
+          previousCliffhanger: '',
+          isPlaying: false,
+          currentSceneIdx: 0,
+          sceneProgress: 0,
+          transitionAlpha: 0,
+          previousSceneImage: null
+        };
+
+        this.imageCache = new Map();
+        this.ambientAudio = new AmbientDramaAudio();
+        this.canvas = document.getElementById('cinema-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.animFrameId = null;
+        this.lastTimestamp = 0;
+        this.sceneTimer = null;
+
+        this.loadPersistedState();
+        this.bindEvents();
+        this.initializeDefaultEpisode();
+        this.renderAll();
+        this.startCanvasRenderLoop();
+      }
+
+      // --- Storage & State Management ---
+      loadPersistedState() {
+        try {
+          const savedCast = JSON.parse(localStorage.getItem(this.storageKeys.cast) || 'null');
+          this.state.castLibrary = (Array.isArray(savedCast) && savedCast.length)
+            ? savedCast
+            : [...BUILTIN_CAST_PRESETS];
+
+          const savedEpisodes = JSON.parse(localStorage.getItem(this.storageKeys.episodes) || '[]');
+          this.state.episodesVault = Array.isArray(savedEpisodes) ? savedEpisodes : [];
+        } catch (e) {
+          this.state.castLibrary = [...BUILTIN_CAST_PRESETS];
+          this.state.episodesVault = [];
+        }
+        this.state.selectedCast = this.state.castLibrary[0];
+      }
+
+      savePersistedState() {
+        try {
+          localStorage.setItem(this.storageKeys.cast, JSON.stringify(this.state.castLibrary));
+          localStorage.setItem(this.storageKeys.episodes, JSON.stringify(this.state.episodesVault));
+        } catch (e) {
+          this.notify('مساحة التخزين في المتصفح ممتلئة جزئياً.', 'warning');
+        }
+      }
+
+      initializeDefaultEpisode() {
+        const cast = this.state.selectedCast;
+        this.state.currentEpisode = this.createPresetEpisode(
+          'أسير الظلال - Shadow Chains',
+          1,
+          'darija',
+          'fantasy-warrior',
+          cast
+        );
+      }
+
+      // --- Event Bindings ---
+      bindEvents() {
+        // Tab Navigation
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => this.switchTab(btn.dataset.tab));
+        });
+
+        // Step 1: Director Controls
+        document.getElementById('btn-randomize-cast').addEventListener('click', () => this.randomizeDirectorForm());
+        document.getElementById('btn-generate-scene-visual').addEventListener('click', () => this.generateDualCharacterVisual());
+        document.getElementById('btn-save-cast').addEventListener('click', () => this.saveCurrentCastToLibrary());
+
+        // Step 2: Script Controls
+        document.getElementById('btn-suggest-plot').addEventListener('click', () => this.suggestPlotIdea());
+        document.getElementById('btn-generate-script').addEventListener('click', () => this.generateEpisodeScriptWithAI());
+        document.getElementById('btn-load-preset-script').addEventListener('click', () => this.loadInstantPresetScript());
+        document.getElementById('btn-add-scene').addEventListener('click', () => this.addNewScene());
+        document.getElementById('btn-gen-all-scene-images').addEventListener('click', () => this.generateVisualsForAllScenes());
+        document.getElementById('btn-save-episode-script').addEventListener('click', () => this.saveEpisodeToVault());
+        document.getElementById('btn-continue-next-ep-script').addEventListener('click', () => this.prepareContinueNextEpisode());
+        document.getElementById('btn-reset-series').addEventListener('click', () => this.resetSeriesContinuity());
+
+        // Step 3: Cinema & Export Controls
+        document.getElementById('btn-export-webm').addEventListener('click', () => this.exportEpisodeToWebM());
+
+        // Right Column Live Preview Controls
+        document.getElementById('btn-play-toggle').addEventListener('click', () => this.togglePlayback());
+        document.getElementById('btn-prev-scene').addEventListener('click', () => this.stepScene(-1));
+        document.getElementById('btn-next-scene').addEventListener('click', () => this.stepScene(1));
+        document.getElementById('btn-quick-save').addEventListener('click', () => this.saveEpisodeToVault());
+        document.getElementById('btn-quick-next-ep').addEventListener('click', () => this.prepareContinueNextEpisode());
+      }
+
+      switchTab(tabName) {
+        this.state.activeTab = tabName;
+        document.querySelectorAll('.studio-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`panel-${tabName}`).classList.remove('hidden');
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = active
+            ? 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-md'
+            : 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-300 hover:text-white hover:bg-white/5';
+        });
+
+        if (tabName === 'cinema') this.renderCinemaTimeline();
+        if (tabName === 'vault') this.renderVault();
+      }
+
+      notify(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const colors = {
+          success: 'border-emerald-500/50 bg-emerald-950/95 text-emerald-200',
+          warning: 'border-amber-500/50 bg-amber-950/95 text-amber-200',
+          info: 'border-rose-500/50 bg-panel/95 text-white'
+        };
+        const icons = {
+          success: 'fa-circle-check text-emerald-400',
+          warning: 'fa-triangle-exclamation text-amber-400',
+          info: 'fa-sparkles text-amber-400'
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border backdrop-blur-md shadow-2xl flex items-center gap-2.5 text-xs font-bold transition-all duration-300 ${colors[type] || colors.info}`;
+        toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-8px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      }
+
+      // ---------------------------------------------------------
+      // 4. GEMINI & IMAGEN API HELPERS WITH EXPONENTIAL BACKOFF
+      // ---------------------------------------------------------
+      async fetchWithBackoff(url, options, maxRetries = 3) {
+        let delay = 1000;
+        for (let attempt = 0; attempt < maxRetries; attempt++) {
+          const response = await fetch(url, options);
+          if (response.ok) return response;
+          if (response.status === 429 || response.status >= 500) {
+            await new Promise(resolve => setTimeout(resolve, delay));
+            delay *= 2;
+          } else {
+            return response;
+          }
+        }
+        throw new Error('Request failed after retries');
+      }
+
+      async requestAIImage(promptText) {
+        // Attempt Gemini 3.1 Flash Image (Nano Banana) for high-detail vertical drama frames
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${GEMINI_API_KEY}`;
+          const res = await this.fetchWithBackoff(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: promptText }] }],
+              generationConfig: {
+                responseModalities: ['IMAGE'],
+                imageConfig: { aspectRatio: '9:16' }
+              }
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            if (part?.inlineData?.data) {
+              return `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+            }
+          }
+        } catch (e) {}
+
+        // Secondary fallback to gemini-3.1-flash-lite-image
+        try {
+          const liteUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${GEMINI_API_KEY}`;
+          const liteRes = await this.fetchWithBackoff(liteUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+            })
+          });
+          if (liteRes.ok) {
+            const liteData = await liteRes.json();
+            const part = liteData?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            if (part?.inlineData?.data) {
+              return `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+            }
+          }
+        } catch (e) {}
+
+        return null;
+      }
+
+      // ---------------------------------------------------------
+      // 5. STEP 1: CAST & VISUAL DIRECTOR ACTIONS
+      // ---------------------------------------------------------
+      randomizeDirectorForm() {
+        const heroes = ['كاي', 'آدم', 'طارق', 'ياسين', 'زايد', 'Damon'];
+        const heroines = ['لونا', 'سلمى', 'ياسمين', 'كنزة', 'نادية', 'Elena'];
+        document.getElementById('input-hero-name').value = heroes[Math.floor(Math.random() * heroes.length)];
+        document.getElementById('input-heroine-name').value = heroines[Math.floor(Math.random() * heroines.length)];
+
+        ['select-hero-style', 'select-heroine-style', 'select-setting', 'select-render-style'].forEach(id => {
+          const el = document.getElementById(id);
+          el.selectedIndex = Math.floor(Math.random() * el.options.length);
+        });
+        this.notify('تم اختيار تشكيلة أبطال ومشهد عشوائية!', 'info');
+      }
+
+      async generateDualCharacterVisual() {
+        const heroName = document.getElementById('input-hero-name').value.trim() || 'كاي';
+        const heroineName = document.getElementById('input-heroine-name').value.trim() || 'لونا';
+        const heroStyle = document.getElementById('select-hero-style').value;
+        const heroineStyle = document.getElementById('select-heroine-style').value;
+        const setting = document.getElementById('select-setting').value;
+        const renderStyle = document.getElementById('select-render-style').value;
+        const customPrompt = document.getElementById('input-custom-prompt').value.trim();
+
+        const fullPrompt = `${renderStyle}, vertical 9:16 movie frame of a ${heroStyle}, standing face-to-face with ${heroineStyle}, intense dramatic confrontation, ${setting}${customPrompt ? ', ' + customPrompt : ''}. Full-body and mid-shot framing, dramatic rim lighting, volumetric atmosphere, photorealistic skin and fabric textures, no text, no watermark.`;
+
+        const overlay = document.getElementById('canvas-loading-overlay');
+        const btn = document.getElementById('btn-generate-scene-visual');
+        overlay.classList.remove('hidden');
+        btn.disabled = true;
+
+        try {
+          const generatedUrl = await this.requestAIImage(fullPrompt);
+          const finalImage = generatedUrl || FALLBACK_IMAGES[Math.floor(Math.random() * FALLBACK_IMAGES.length)];
+
+          const newCast = {
+            id: 'cast-' + Date.now(),
+            duoName: `${heroName} & ${heroineName}`,
+            heroName,
+            heroineName,
+            tag: document.getElementById('select-setting').selectedOptions[0].text.split(' ')[0],
+            prompt: fullPrompt,
+            image: finalImage
+          };
+
+          this.state.selectedCast = newCast;
+          if (this.state.currentEpisode) {
+            this.state.currentEpisode.characterName = newCast.duoName;
+            this.state.currentEpisode.scenes.forEach(s => {
+              s.sceneImage = finalImage;
+              if (s.speakerRole === 'hero') s.speakerName = heroName;
+              if (s.speakerRole === 'heroine') s.speakerName = heroineName;
+            });
+          }
+
+          this.renderAll();
+          this.notify(`تم توليد مشهد "${newCast.duoName}" بنجاح!`, 'success');
+        } catch (err) {
+          this.notify('حدث خطأ أثناء التوليد، تم استخدام مشهد بديل.', 'warning');
+        } finally {
+          overlay.classList.add('hidden');
+          btn.disabled = false;
+        }
+      }
+
+      saveCurrentCastToLibrary() {
+        const current = this.state.selectedCast;
+        if (!current) return;
+        const exists = this.state.castLibrary.some(c => c.id === current.id);
+        if (!exists) {
+          this.state.castLibrary.unshift(current);
+          this.savePersistedState();
+          this.renderCastLibrary();
+          this.notify(`تم حفظ "${current.duoName}" في مكتبة Cast!`, 'success');
+        } else {
+          this.notify('هذا المشهد محفوظ مسبقاً في المكتبة.', 'info');
+        }
+      }
+
+      selectCastFromLibrary(castId) {
+        const found = this.state.castLibrary.find(c => c.id === castId);
+        if (!found) return;
+        this.state.selectedCast = found;
+        document.getElementById('input-hero-name').value = found.heroName;
+        document.getElementById('input-heroine-name').value = found.heroineName;
+
+        if (this.state.currentEpisode) {
+          this.state.currentEpisode.characterName = found.duoName;
+          this.state.currentEpisode.scenes.forEach(s => {
+            s.sceneImage = found.image;
+            if (s.speakerRole === 'hero') s.speakerName = found.heroName;
+            if (s.speakerRole === 'heroine') s.speakerName = found.heroineName;
+          });
+        }
+        this.renderAll();
+        this.notify(`تم اختيار الأبطال: ${found.duoName}`, 'success');
+      }
+
+      // ---------------------------------------------------------
+      // 6. STEP 2: AI SCRIPTWRITER & SCENE EDITOR
+      // ---------------------------------------------------------
+      suggestPlotIdea() {
+        const lang = document.getElementById('select-language').value;
+        const ideas = lang === 'darija' ? [
+          'البطلة كتقرب من المحارب المقيد بالسلاسل قدام الحراس وكتهمس ليه: "ما جيتش نقتلك، جيت نفك قيدك بشرط واحد..."',
+          'بعد 5 سنين ديال الغياب، الملياردير كيرجع فليلة الحفل وكيكشف السر قدام الجميع.',
+          'الأميرة كتكتاشف باللي الحارس الشخصي ديالها هو الوريث الحقيقي للعرش لي كانو كيقلبو عليه.',
+          'مواجهة وسط الشتا فالليل: "قلتي بلي نسيتيني، ولكن عينيك كيفضحوك كل مرة كتشوف فيا!"'
+        ] : [
+          'She steps through the crowd toward the chained crimson-haired warrior and whispers: "I did not come to execute you—I came to make a deal."',
+          'After five years of betrayal, the disguised billionaire returns on the night of the gala to expose everyone.',
+          'In the middle of a rain-soaked rooftop confrontation, she discovers he has been protecting her secret all along.'
+        ];
+        document.getElementById('input-plot').value = ideas[Math.floor(Math.random() * ideas.length)];
+      }
+
+      createPresetEpisode(seriesTitle, epNum, lang, genre, cast) {
+        const hero = cast?.heroName || 'كاي';
+        const heroine = cast?.heroineName || 'لونا';
+        const img = cast?.image || BUILTIN_CAST_PRESETS[0].image;
+        const isDarija = lang === 'darija';
+
+        const scenes = isDarija ? [
+          {
+            id: 'sc-' + Date.now() + '-1',
+            speakerRole: 'heroine',
+            speakerName: heroine,
+            cameraMotion: 'zoom-in',
+            emotion: 'تحدي وهدوء',
+            dialogue: 'الكل كيشوف فيك كوحش مقيد بالسلاسل... ولكن أنا عارفة الحقيقة لي مخبيها.',
+            visualAction: 'البطلة تقترب بثقة وسط الساحة الحجرية والناس يراقبون بصمت',
+            sceneImage: img
+          },
+          {
+            id: 'sc-' + Date.now() + '-2',
+            speakerRole: 'hero',
+            speakerName: hero,
+            cameraMotion: 'close-up',
+            emotion: 'تحذير وغموض',
+            dialogue: `رجعي اللور يا ${heroine}! إلا قربتي من هاد السلاسل، غادي تفتحي باب ما عمره يتسد.`,
+            visualAction: 'البطل ينظر إليها بحدة والرياح تحرك شعره الطويل',
+            sceneImage: img
+          },
+          {
+            id: 'sc-' + Date.now() + '-3',
+            speakerRole: 'heroine',
+            speakerName: heroine,
+            cameraMotion: 'pan-left',
+            emotion: 'إصرار',
+            dialogue: 'ما كنخافش من الظلام... قول ليا فين خبيتي الخاتم الملكي قبل ما يوصلو الحراس!',
+            visualAction: 'لقطة درامية قريبة بين البطل والبطلة تحت أشعة الشمس',
+            sceneImage: img
+          },
+          {
+            id: 'sc-' + Date.now() + '-4',
+            speakerRole: 'hero',
+            speakerName: hero,
+            cameraMotion: 'zoom-in',
+            emotion: 'صدمة وتشويق',
+            dialogue: 'الخاتم؟ ... إذن نتي هي البنت لي شفتها فالحلم قبل مية عام!',
+            visualAction: 'تغير مفاجئ في ملامح البطل مع نهاية مشوقة للحلقة',
+            sceneImage: img
+          }
+        ] : [
+          {
+            id: 'sc-' + Date.now() + '-1',
+            speakerRole: 'heroine',
+            speakerName: heroine,
+            cameraMotion: 'zoom-in',
+            emotion: 'Defiant',
+            dialogue: 'Everyone here sees a monster bound in iron chains... but I know what you really are.',
+            visualAction: 'Heroine steps forward in the stone plaza while the crowd watches',
+            sceneImage: img
+          },
+          {
+            id: 'sc-' + Date.now() + '-2',
+            speakerRole: 'hero',
+            speakerName: hero,
+            cameraMotion: 'close-up',
+            emotion: 'Warning',
+            dialogue: `Step back, ${heroine}. If you break these chains, there is no turning back for either of us.`,
+            visualAction: 'Hero glares intensely in dramatic volumetric light',
+            sceneImage: img
+          },
+          {
+            id: 'sc-' + Date.now() + '-3',
+            speakerRole: 'heroine',
+            speakerName: heroine,
+            cameraMotion: 'pan-left',
+            emotion: 'Determined',
+            dialogue: 'I am not afraid of the dark. Tell me where the royal seal is before the guards arrive!',
+            visualAction: 'Close dramatic framing between both characters',
+            sceneImage: img
+          },
+          {
+            id: 'sc-' + Date.now() + '-4',
+            speakerRole: 'hero',
+            speakerName: hero,
+            cameraMotion: 'zoom-in',
+            emotion: 'Shocked Cliffhanger',
+            dialogue: 'The royal seal?... Then you are the girl from my prophecy a hundred years ago.',
+            visualAction: 'Sudden dramatic zoom on his shocked expression',
+            sceneImage: img
+          }
+        ];
+
+        return {
+          id: 'ep-' + Date.now(),
+          seriesTitle,
+          episodeNumber: epNum,
+          episodeTitle: isDarija ? `الحلقة ${epNum}: عهد السلاسل` : `Episode ${epNum}: Vow of Chains`,
+          language: lang,
+          genre,
+          castId: cast?.id || 'cast-shadow-chains',
+          characterName: cast?.duoName || `${hero} & ${heroine}`,
+          scenes,
+          cliffhangerSummary: isDarija
+            ? `${hero} اعترف باللي ${heroine} هي بطلة النبوءة القديمة وسط حصار الحراس.`
+            : `${hero} revealed ${heroine} is the girl from his century-old prophecy as guards closed in.`,
+          createdAt: new Date().toLocaleDateString('ar-MA')
+        };
+      }
+
+      loadInstantPresetScript() {
+        const seriesTitle = document.getElementById('input-series-title').value.trim() || 'أسير الظلال';
+        const lang = document.getElementById('select-language').value;
+        const genre = document.getElementById('select-genre').value;
+        this.state.currentEpisode = this.createPresetEpisode(
+          seriesTitle,
+          this.state.nextEpisodeNum,
+          lang,
+          genre,
+          this.state.selectedCast
+        );
+        this.state.currentSceneIdx = 0;
+        this.renderAll();
+        this.notify('تم تحميل سيناريو درامي جاهز فوراً!', 'success');
+      }
+
+      async generateEpisodeScriptWithAI() {
+        const seriesTitle = document.getElementById('input-series-title').value.trim() || 'أسير الظلال';
+        const lang = document.getElementById('select-language').value;
+        const genre = document.getElementById('select-genre').value;
+        let plot = document.getElementById('input-plot').value.trim();
+        if (!plot && !this.state.previousCliffhanger) {
+          this.suggestPlotIdea();
+          plot = document.getElementById('input-plot').value.trim();
+        }
+
+        const cast = this.state.selectedCast;
+        const hero = cast?.heroName || 'كاي';
+        const heroine = cast?.heroineName || 'لونا';
+        const btn = document.getElementById('btn-generate-script');
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> <span>جاري كتابة السيناريو...</span>`;
+
+        const langRule = lang === 'darija'
+          ? 'Write all dialogue in authentic, emotional Moroccan Darija (الدارجة المغربية الدرامية) using Arabic script.'
+          : 'Write all dialogue in punchy, emotional English vertical drama style (like DramaWave).';
+
+        const continuityRule = this.state.previousCliffhanger
+          ? `This is Episode ${this.state.nextEpisodeNum} of "${seriesTitle}". Continue directly from the previous episode cliffhanger: "${this.state.previousCliffhanger}".`
+          : `This is Episode ${this.state.nextEpisodeNum} of "${seriesTitle}". Start with an intense hook.`;
+
+        const systemPrompt = `You are a master showrunner for viral vertical AI drama series (DramaWave / AuraDrama).
+${langRule}
+${continuityRule}
+Main Characters: Hero = "${hero}", Heroine = "${heroine}". Genre: ${genre}.
+Generate 4 to 5 intense scenes alternating dialogue between Hero, Heroine, or Narrator, ending on a dramatic cliffhanger.
+Return valid JSON matching the schema.`;
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${GEMINI_API_KEY}`;
+          const res = await this.fetchWithBackoff(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `Episode Plot: ${plot}` }] }],
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              generationConfig: {
+                responseMimeType: 'application/json',
+                responseSchema: {
+                  type: 'OBJECT',
+                  properties: {
+                    episodeTitle: { type: 'STRING' },
+                    cliffhangerSummary: { type: 'STRING' },
+                    scenes: {
+                      type: 'ARRAY',
+                      items: {
+                        type: 'OBJECT',
+                        properties: {
+                          speakerRole: { type: 'STRING', enum: ['hero', 'heroine', 'narrator'] },
+                          speakerName: { type: 'STRING' },
+                          cameraMotion: { type: 'STRING', enum: ['zoom-in', 'pan-left', 'close-up'] },
+                          emotion: { type: 'STRING' },
+                          dialogue: { type: 'STRING' },
+                          visualAction: { type: 'STRING' }
+                        },
+                        required: ['speakerRole', 'speakerName', 'cameraMotion', 'emotion', 'dialogue', 'visualAction']
+                      }
+                    }
+                  },
+                  required: ['episodeTitle', 'cliffhangerSummary', 'scenes']
+                }
+              }
+            })
+          });
+
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty AI script');
+          const parsed = JSON.parse(text);
+
+          this.state.currentEpisode = {
+            id: 'ep-' + Date.now(),
+            seriesTitle,
+            episodeNumber: this.state.nextEpisodeNum,
+            episodeTitle: parsed.episodeTitle,
+            language: lang,
+            genre,
+            castId: cast?.id || 'cast-shadow-chains',
+            characterName: cast?.duoName || `${hero} & ${heroine}`,
+            scenes: parsed.scenes.map((s, i) => ({
+              ...s,
+              id: `sc-${Date.now()}-${i}`,
+              sceneImage: cast?.image || BUILTIN_CAST_PRESETS[0].image
+            })),
+            cliffhangerSummary: parsed.cliffhangerSummary,
+            createdAt: new Date().toLocaleDateString('ar-MA')
+          };
+
+          this.state.currentSceneIdx = 0;
+          this.renderAll();
+          this.notify(`تم كتابة "${parsed.episodeTitle}" بنجاح!`, 'success');
+        } catch (err) {
+          this.loadInstantPresetScript();
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> <span>توليد حوار الحلقة بالذكاء الاصطناعي</span>`;
+        }
+      }
+
+      addNewScene() {
+        const ep = this.state.currentEpisode;
+        if (!ep) return;
+        const cast = this.state.selectedCast;
+        ep.scenes.push({
+          id: 'sc-' + Date.now(),
+          speakerRole: 'heroine',
+          speakerName: cast?.heroineName || 'لونا',
+          cameraMotion: 'zoom-in',
+          emotion: 'تشويق',
+          dialogue: ep.language === 'darija' ? 'شنو لي مخبيه مورا هاد الصمت؟' : 'What are you hiding behind that silence?',
+          visualAction: 'لقطة درامية قريبة للبطلة',
+          sceneImage: cast?.image || BUILTIN_CAST_PRESETS[0].image
+        });
+        this.renderAll();
+        this.notify('تمت إضافة مشهد جديد!', 'info');
+      }
+
+      removeScene(idx) {
+        const ep = this.state.currentEpisode;
+        if (!ep || ep.scenes.length <= 1) {
+          this.notify('يجب أن تحتوي الحلقة على مشهد واحد على الأقل.', 'warning');
+          return;
+        }
+        ep.scenes.splice(idx, 1);
+        if (this.state.currentSceneIdx >= ep.scenes.length) {
+          this.state.currentSceneIdx = ep.scenes.length - 1;
+        }
+        this.renderAll();
+      }
+
+      async generateSingleSceneImage(idx) {
+        const ep = this.state.currentEpisode;
+        if (!ep || !ep.scenes[idx]) return;
+        const scene = ep.scenes[idx];
+        const basePrompt = this.state.selectedCast?.prompt || 'Hyper-realistic 3D live-action drama film still, Unreal Engine 5';
+        const prompt = `${basePrompt}. Camera framing: ${scene.cameraMotion}. Scene action: ${scene.visualAction}. Emotion: ${scene.emotion}. 9:16 vertical cinema still.`;
+
+        this.notify(`جاري توليد صورة المشهد ${idx + 1}...`, 'info');
+        const url = await this.requestAIImage(prompt);
+        if (url) {
+          scene.sceneImage = url;
+          this.renderAll();
+          this.notify(`تم تحديث صورة المشهد ${idx + 1}!`, 'success');
+        } else {
+          this.notify('تعذر توليد صورة إضافية حالياً، تم الإبقاء على الصورة الأساسية.', 'warning');
+        }
+      }
+
+      async generateVisualsForAllScenes() {
+        const ep = this.state.currentEpisode;
+        if (!ep) return;
+        const btn = document.getElementById('btn-gen-all-scene-images');
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> جاري التوليد...`;
+
+        for (let i = 0; i < ep.scenes.length; i++) {
+          await this.generateSingleSceneImage(i);
+        }
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-images"></i> صور لكل المشاهد`;
+      }
+
+      // ---------------------------------------------------------
+      // 7. VAULT & EPISODE CONTINUATION ("كمل الحلقة الجاية")
+      // ---------------------------------------------------------
+      saveEpisodeToVault() {
+        const ep = this.state.currentEpisode;
+        if (!ep) return;
+        const copy = JSON.parse(JSON.stringify(ep));
+        const existingIdx = this.state.episodesVault.findIndex(item => item.id === copy.id);
+        if (existingIdx >= 0) {
+          this.state.episodesVault[existingIdx] = copy;
+        } else {
+          this.state.episodesVault.unshift(copy);
+        }
+        this.savePersistedState();
+        this.renderVault();
+        this.notify(`تم حفظ "${copy.seriesTitle} - الحلقة ${copy.episodeNumber}" في المكتبة!`, 'success');
+      }
+
+      prepareContinueNextEpisode() {
+        const ep = this.state.currentEpisode;
+        if (!ep) return;
+        this.saveEpisodeToVault();
+
+        this.state.nextEpisodeNum = (ep.episodeNumber || 1) + 1;
+        this.state.previousCliffhanger = ep.cliffhangerSummary || ep.scenes[ep.scenes.length - 1]?.dialogue || '';
+
+        document.getElementById('input-series-title').value = ep.seriesTitle;
+        document.getElementById('input-plot').value = '';
+        document.getElementById('continuity-banner').classList.remove('hidden');
+        document.getElementById('continuity-text').textContent = `تكملة أحداث الحلقة ${ep.episodeNumber}: "${this.state.previousCliffhanger}"`;
+
+        this.switchTab('script');
+        this.renderAll();
+        this.notify(`جاهز لإنتاج الحلقة ${this.state.nextEpisodeNum} بنفس الأبطال!`, 'success');
+      }
+
+      resetSeriesContinuity() {
+        this.state.nextEpisodeNum = 1;
+        this.state.previousCliffhanger = '';
+        document.getElementById('continuity-banner').classList.add('hidden');
+        this.renderAll();
+        this.notify('تم بدء سلسلة جديدة من الحلقة 1.', 'info');
+      }
+
+      loadEpisodeFromVault(epId, autoContinue = false) {
+        const found = this.state.episodesVault.find(e => e.id === epId);
+        if (!found) return;
+        this.state.currentEpisode = JSON.parse(JSON.stringify(found));
+        this.state.currentSceneIdx = 0;
+
+        const matchingCast = this.state.castLibrary.find(c => c.id === found.castId);
+        if (matchingCast) {
+          this.state.selectedCast = matchingCast;
+        }
+
+        this.renderAll();
+        if (autoContinue) {
+          this.prepareContinueNextEpisode();
+        } else {
+          this.switchTab('script');
+          this.notify(`تم تحميل ${found.seriesTitle} - الحلقة ${found.episodeNumber}`, 'success');
+        }
+      }
+
+      deleteEpisodeFromVault(epId) {
+        this.state.episodesVault = this.state.episodesVault.filter(e => e.id !== epId);
+        this.savePersistedState();
+        this.renderVault();
+        this.notify('تم حذف الحلقة من المكتبة.', 'info');
+      }
+
+      // ---------------------------------------------------------
+      // 8. LIVE 9:16 CANVAS ENGINE, DUAL TTS & WEBM EXPORTER
+      // ---------------------------------------------------------
+      getPreloadedImage(src) {
+        if (!src) return null;
+        if (this.imageCache.has(src)) {
+          const cached = this.imageCache.get(src);
+          return cached.complete && cached.naturalWidth > 0 ? cached : null;
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.src = src;
+        this.imageCache.set(src, img);
+        return null;
+      }
+
+      startCanvasRenderLoop() {
+        const loop = (timestamp) => {
+          if (!this.lastTimestamp) this.lastTimestamp = timestamp;
+          const dt = (timestamp - this.lastTimestamp) / 1000;
+          this.lastTimestamp = timestamp;
+
+          if (this.state.isPlaying) {
+            this.state.sceneProgress = Math.min(1, this.state.sceneProgress + dt * 0.22);
+          } else {
+            // Subtle idle breathing pulse
+            this.state.sceneProgress = (Math.sin(timestamp * 0.0012) + 1) * 0.25;
+          }
+
+          if (this.state.transitionAlpha > 0) {
+            this.state.transitionAlpha = Math.max(0, this.state.transitionAlpha - dt * 2.5);
+          }
+
+          this.drawCinemaFrame(this.ctx, this.canvas.width, this.canvas.height);
+          this.animFrameId = requestAnimationFrame(loop);
+        };
+        this.animFrameId = requestAnimationFrame(loop);
+      }
+
+      drawCinemaFrame(ctx, W, H, overrideSceneIdx = null, overrideProgress = null) {
+        const ep = this.state.currentEpisode;
+        const idx = overrideSceneIdx !== null ? overrideSceneIdx : this.state.currentSceneIdx;
+        const progress = overrideProgress !== null ? overrideProgress : this.state.sceneProgress;
+        const scene = ep?.scenes?.[idx];
+
+        ctx.fillStyle = '#07070a';
+        ctx.fillRect(0, 0, W, H);
+
+        const imgSrc = scene?.sceneImage || this.state.selectedCast?.image || BUILTIN_CAST_PRESETS[0].image;
+        const img = this.getPreloadedImage(imgSrc);
+
+        if (img) {
+          // Ken Burns camera motion
+          const motion = scene?.cameraMotion || 'zoom-in';
+          let scale = 1.03 + progress * 0.08;
+          let panX = 0;
+          if (motion === 'close-up') scale = 1.12 + progress * 0.08;
+          if (motion === 'pan-left') {
+            scale = 1.10;
+            panX = (progress - 0.5) * -28;
+          }
+
+          const imgRatio = img.naturalWidth / img.naturalHeight;
+          const canvasRatio = W / H;
+          let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+          if (imgRatio > canvasRatio) {
+            sw = img.naturalHeight * canvasRatio;
+            sx = (img.naturalWidth - sw) / 2;
+          } else {
+            sh = img.naturalWidth / canvasRatio;
+            sy = (img.naturalHeight - sh) / 2;
+          }
+
+          const dw = W * scale;
+          const dh = H * scale;
+          const dx = (W - dw) / 2 + panX;
+          const dy = (H - dh) / 2;
+
+          ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+        }
+
+        // Crossfade overlay on scene change
+        if (this.state.transitionAlpha > 0 && overrideSceneIdx === null) {
+          ctx.fillStyle = `rgba(7, 7, 10, ${this.state.transitionAlpha})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Top & Bottom Cinematic Vignette
+        const topGrad = ctx.createLinearGradient(0, 0, 0, H * 0.22);
+        topGrad.addColorStop(0, 'rgba(0,0,0,0.82)');
+        topGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = topGrad;
+        ctx.fillRect(0, 0, W, H * 0.22);
+
+        const botGrad = ctx.createLinearGradient(0, H * 0.45, 0, H);
+        botGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        botGrad.addColorStop(1, 'rgba(0,0,0,0.95)');
+        ctx.fillStyle = botGrad;
+        ctx.fillRect(0, H * 0.45, W, H * 0.55);
+
+        if (!ep || !scene) return;
+
+        // Top Series Pill
+        ctx.save();
+        ctx.fillStyle = 'rgba(16, 16, 22, 0.78)';
+        this.roundRect(ctx, 24, 26, W - 48, 38, 19);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '800 16px Cairo, Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${ep.seriesTitle} • ح ${ep.episodeNumber}`, W - 42, 51);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${idx + 1}/${ep.scenes.length}`, 42, 51);
+        ctx.restore();
+
+        // Speaker Badge above Subtitles
+        const speakerLabel = scene.speakerName || ep.characterName;
+        const badgeBg = scene.speakerRole === 'hero' ? '#e11d48' : (scene.speakerRole === 'heroine' ? '#f59e0b' : '#6366f1');
+        const badgeText = scene.speakerRole === 'heroine' ? '#07070a' : '#ffffff';
+
+        ctx.save();
+        ctx.font = '900 17px Cairo, Inter, sans-serif';
+        const badgeW = Math.max(120, ctx.measureText(speakerLabel).width + 36);
+        const badgeX = (W - badgeW) / 2;
+        const badgeY = H - 235;
+
+        ctx.fillStyle = badgeBg;
+        this.roundRect(ctx, badgeX, badgeY, badgeW, 32, 16);
+        ctx.fill();
+
+        ctx.fillStyle = badgeText;
+        ctx.textAlign = 'center';
+        ctx.fillText(speakerLabel, W / 2, badgeY + 22);
+        ctx.restore();
+
+        // Wrapped Cinematic Subtitles
+        ctx.save();
+        ctx.font = '900 26px Cairo, Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#000000';
+        ctx.fillStyle = '#ffffff';
+
+        const lines = this.wrapCanvasText(ctx, scene.dialogue || '', W - 64);
+        const lineHeight = 36;
+        const startY = H - 170 - Math.max(0, (lines.length - 2) * lineHeight);
+
+        lines.forEach((line, lIdx) => {
+          const y = startY + lIdx * lineHeight;
+          ctx.strokeText(line, W / 2, y);
+          ctx.fillText(line, W / 2, y);
+        });
+        ctx.restore();
+
+        // Bottom Progress Indicator Bar
+        const totalScenes = ep.scenes.length;
+        const barW = (W - 48 - (totalScenes - 1) * 6) / totalScenes;
+        for (let i = 0; i < totalScenes; i++) {
+          const bx = 24 + i * (barW + 6);
+          const by = H - 24;
+          ctx.fillStyle = 'rgba(255,255,255,0.2)';
+          this.roundRect(ctx, bx, by, barW, 4, 2);
+          ctx.fill();
+
+          if (i < idx || (i === idx && progress > 0)) {
+            const fillPct = i < idx ? 1 : Math.max(0.15, progress);
+            ctx.fillStyle = '#f59e0b';
+            this.roundRect(ctx, bx, by, barW * fillPct, 4, 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      wrapCanvasText(ctx, text, maxWidth) {
+        const words = text.split(' ');
+        const lines = [];
+        let current = '';
+        for (const word of words) {
+          const test = current ? `${current} ${word}` : word;
+          if (ctx.measureText(test).width > maxWidth) {
+            if (current) lines.push(current);
+            current = word;
+          } else {
+            current = test;
+          }
+        }
+        if (current) lines.push(current);
+        return lines.slice(0, 4);
+      }
+
+      roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      // --- Playback & Dual-Voice Synthesis ---
+      togglePlayback() {
+        if (this.state.isPlaying) {
+          this.stopPlayback();
+        } else {
+          this.startPlayback();
+        }
+      }
+
+      startPlayback() {
+        const ep = this.state.currentEpisode;
+        if (!ep || !ep.scenes.length) return;
+
+        this.state.isPlaying = true;
+        this.updatePlayButtonUI();
+
+        if (document.getElementById('toggle-ambient-music').checked) {
+          this.ambientAudio.start();
+        }
+
+        this.playSceneAtIndex(this.state.currentSceneIdx);
+      }
+
+      stopPlayback() {
+        this.state.isPlaying = false;
+        clearTimeout(this.sceneTimer);
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        this.ambientAudio.stop();
+        this.updatePlayButtonUI();
+      }
+
+      stepScene(delta) {
+        const ep = this.state.currentEpisode;
+        if (!ep) return;
+        const nextIdx = (this.state.currentSceneIdx + delta + ep.scenes.length) % ep.scenes.length;
+        this.state.transitionAlpha = 0.85;
+        this.state.sceneProgress = 0;
+        this.state.currentSceneIdx = nextIdx;
+        this.renderCinemaTimeline();
+
+        if (this.state.isPlaying) {
+          clearTimeout(this.sceneTimer);
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          this.playSceneAtIndex(nextIdx);
+        }
+      }
+
+      playSceneAtIndex(index) {
+        const ep = this.state.currentEpisode;
+        if (!ep || !this.state.isPlaying) return;
+
+        if (index >= ep.scenes.length) {
+          this.state.currentSceneIdx = 0;
+          this.stopPlayback();
+          this.notify('انتهت الحلقة! يمكنك تصدير الفيديو أو تكملة الحلقة الجاية.', 'success');
+          return;
+        }
+
+        this.state.currentSceneIdx = index;
+        this.state.sceneProgress = 0;
+        this.state.transitionAlpha = 0.85;
+        this.renderCinemaTimeline();
+
+        const scene = ep.scenes[index];
+        const useTTS = document.getElementById('toggle-tts').checked;
+        const estimatedMs = Math.max(3200, Math.min(6500, scene.dialogue.length * 75));
+
+        let advanced = false;
+        const advanceNext = () => {
+          if (advanced || !this.state.isPlaying) return;
+          advanced = true;
+          clearTimeout(this.sceneTimer);
+          this.playSceneAtIndex(index + 1);
+        };
+
+        if (useTTS && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(scene.dialogue);
+          utter.lang = ep.language === 'darija' ? 'ar-SA' : 'en-US';
+
+          const heroTone = document.getElementById('select-hero-voice').value;
+          if (scene.speakerRole === 'heroine') {
+            utter.pitch = 1.24;
+            utter.rate = 1.02;
+          } else if (scene.speakerRole === 'narrator') {
+            utter.pitch = 0.95;
+            utter.rate = 0.96;
+          } else {
+            utter.pitch = heroTone === 'deep' ? 0.78 : (heroTone === 'intense' ? 0.92 : 0.85);
+            utter.rate = heroTone === 'intense' ? 1.08 : 0.94;
+          }
+
+          utter.onend = () => setTimeout(advanceNext, 350);
+          utter.onerror = () => {};
+          window.speechSynthesis.speak(utter);
+        }
+
+        this.sceneTimer = setTimeout(advanceNext, estimatedMs);
+      }
+
+      updatePlayButtonUI() {
+        const icon = document.getElementById('play-toggle-icon');
+        const label = document.getElementById('play-toggle-text');
+        if (this.state.isPlaying) {
+          icon.className = 'fa-solid fa-pause';
+          label.textContent = 'إيقاف مؤقت';
+        } else {
+          icon.className = 'fa-solid fa-play';
+          label.textContent = 'تشغيل الحلقة';
+        }
+      }
+
+      // --- Pro WebM Video Exporter (Canvas + MediaRecorder) ---
+      async exportEpisodeToWebM() {
+        const ep = this.state.currentEpisode;
+        if (!ep || !ep.scenes.length) return;
+        if (typeof MediaRecorder === 'undefined') {
+          this.notify('متصفحك لا يدعم تسجيل الفيديو المباشر (MediaRecorder).', 'warning');
+          return;
+        }
+
+        this.stopPlayback();
+        const btn = document.getElementById('btn-export-webm');
+        const wrap = document.getElementById('export-progress-wrap');
+        const bar = document.getElementById('export-progress-bar');
+        const statusText = document.getElementById('export-status-text');
+        const pctText = document.getElementById('export-percent-text');
+
+        btn.disabled = true;
+        wrap.classList.remove('hidden');
+
+        // Preload all scene images before recording
+        for (const sc of ep.scenes) {
+          await new Promise(resolve => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => { this.imageCache.set(sc.sceneImage, img); resolve(); };
+            img.onerror = resolve;
+            img.src = sc.sceneImage;
+          });
+        }
+
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = 720;
+        exportCanvas.height = 1280;
+        const eCtx = exportCanvas.getContext('2d');
+
+        const stream = exportCanvas.captureStream(30);
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : 'video/webm';
+        const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 3500000 });
+        const chunks = [];
+
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        const recordingDone = new Promise(resolve => { recorder.onstop = resolve; });
+
+        recorder.start();
+
+        const fps = 30;
+        const totalScenes = ep.scenes.length;
+
+        for (let sIdx = 0; sIdx < totalScenes; sIdx++) {
+          const sc = ep.scenes[sIdx];
+          const sec = Math.max(2.6, Math.min(4.8, sc.dialogue.length * 0.065));
+          const frames = Math.floor(sec * fps);
+
+          for (let f = 0; f < frames; f++) {
+            const p = f / frames;
+            this.drawCinemaFrame(eCtx, exportCanvas.width, exportCanvas.height, sIdx, p);
+
+            const overallPct = Math.round(((sIdx + p) / totalScenes) * 100);
+            bar.style.width = `${overallPct}%`;
+            pctText.textContent = `${overallPct}%`;
+            statusText.textContent = `تصوير المشهد ${sIdx + 1} من ${totalScenes}...`;
+
+            await new Promise(r => setTimeout(r, 1000 / fps));
+          }
+        }
+
+        recorder.stop();
+        await recordingDone;
+
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${ep.seriesTitle.replace(/\s+/g, '_')}_EP${ep.episodeNumber}.webm`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+
+        btn.disabled = false;
+        statusText.textContent = 'تم تصدير الفيديو بنجاح!';
+        bar.style.width = '100%';
+        pctText.textContent = '100%';
+        this.notify('تم تحميل ملف الفيديو (.webm) جاهز للنشر!', 'success');
+      }
+
+      // ---------------------------------------------------------
+      // 9. UI RENDERERS
+      // ---------------------------------------------------------
+      renderAll() {
+        this.renderCastLibrary();
+        this.renderScriptEditor();
+        this.renderCinemaTimeline();
+        this.renderVault();
+      }
+
+      renderCastLibrary() {
+        const grid = document.getElementById('cast-library-grid');
+        grid.innerHTML = this.state.castLibrary.map(cast => {
+          const selected = this.state.selectedCast?.id === cast.id;
+          return `
+            <div data-cast-id="${cast.id}" class="cast-card cursor-pointer group relative rounded-2xl overflow-hidden bg-obsidian border ${selected ? 'border-amber-400 ring-2 ring-amber-400/40' : 'border-white/10 hover:border-amber-400/50'} transition-all">
+              <div class="aspect-[9/15] w-full overflow-hidden">
+                <img src="${cast.image}" alt="${cast.duoName}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              </div>
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent p-2.5">
+                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-600/80 text-white">${cast.tag}</span>
+                <p class="text-xs font-black text-white truncate mt-1">${cast.duoName}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.cast-card').forEach(card => {
+          card.addEventListener('click', () => this.selectCastFromLibrary(card.dataset.castId));
+        });
+      }
+
+      renderScriptEditor() {
+        const ep = this.state.currentEpisode;
+        if (!ep) return;
+
+        document.getElementById('script-ep-indicator').textContent = `الحلقة ${this.state.nextEpisodeNum}`;
+        document.getElementById('editor-episode-heading').textContent = `${ep.episodeTitle} (${ep.scenes.length} مشاهد)`;
+
+        const list = document.getElementById('scenes-editor-list');
+        list.innerHTML = ep.scenes.map((sc, idx) => `
+          <div class="p-3.5 rounded-2xl bg-obsidian border border-white/10 hover:border-amber-500/40 transition flex gap-3 items-start">
+            <div class="w-16 aspect-[9/15] rounded-xl overflow-hidden bg-surface shrink-0 relative group border border-white/10">
+              <img src="${sc.sceneImage}" alt="Scene ${idx + 1}" class="w-full h-full object-cover">
+              <button data-gen-idx="${idx}" class="btn-scene-img absolute inset-0 bg-black/75 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center text-[9px] font-bold text-amber-300 text-center p-1">
+                <i class="fa-solid fa-wand-magic-sparkles mb-0.5"></i>
+                توليد صورة
+              </button>
+            </div>
+
+            <div class="flex-1 space-y-2 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-white/10 text-[11px] font-black text-white">#${idx + 1}</span>
+                  <select data-role-idx="${idx}" class="sel-scene-role px-2.5 py-1 rounded-lg bg-surface border border-white/10 text-xs font-bold text-amber-300">
+                    <option value="hero" ${sc.speakerRole === 'hero' ? 'selected' : ''}>البطل (${this.state.selectedCast?.heroName || 'كاي'})</option>
+                    <option value="heroine" ${sc.speakerRole === 'heroine' ? 'selected' : ''}>البطلة (${this.state.selectedCast?.heroineName || 'لونا'})</option>
+                    <option value="narrator" ${sc.speakerRole === 'narrator' ? 'selected' : ''}>الراوي (Narrator)</option>
+                  </select>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <select data-cam-idx="${idx}" class="sel-scene-cam px-2 py-1 rounded-lg bg-surface border border-white/10 text-[11px] text-slate-300">
+                    <option value="zoom-in" ${sc.cameraMotion === 'zoom-in' ? 'selected' : ''}>Slow Zoom In</option>
+                    <option value="close-up" ${sc.cameraMotion === 'close-up' ? 'selected' : ''}>Dramatic Close-Up</option>
+                    <option value="pan-left" ${sc.cameraMotion === 'pan-left' ? 'selected' : ''}>Cinematic Pan</option>
+                  </select>
+                  <button data-del-idx="${idx}" class="btn-del-scene w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-xs flex items-center justify-center" title="حذف المشهد">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              </div>
+
+              <textarea data-dialogue-idx="${idx}" rows="2" class="txt-scene-dialogue w-full bg-surface/70 border border-white/10 rounded-xl p-2 text-xs sm:text-sm font-bold text-white focus:border-amber-400 focus:outline-none">${sc.dialogue}</textarea>
+            </div>
+          </div>
+        `).join('');
+
+        // Attach inline listeners
+        list.querySelectorAll('.btn-scene-img').forEach(b => {
+          b.addEventListener('click', () => this.generateSingleSceneImage(Number(b.dataset.genIdx)));
+        });
+        list.querySelectorAll('.btn-del-scene').forEach(b => {
+          b.addEventListener('click', () => this.removeScene(Number(b.dataset.delIdx)));
+        });
+        list.querySelectorAll('.sel-scene-role').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const idx = Number(sel.dataset.roleIdx);
+            const role = sel.value;
+            ep.scenes[idx].speakerRole = role;
+            ep.scenes[idx].speakerName = role === 'hero'
+              ? (this.state.selectedCast?.heroName || 'كاي')
+              : (role === 'heroine' ? (this.state.selectedCast?.heroineName || 'لونا') : 'الراوي');
+            this.renderCinemaTimeline();
+          });
+        });
+        list.querySelectorAll('.sel-scene-cam').forEach(sel => {
+          sel.addEventListener('change', () => {
+            ep.scenes[Number(sel.dataset.camIdx)].cameraMotion = sel.value;
+          });
+        });
+        list.querySelectorAll('.txt-scene-dialogue').forEach(txt => {
+          txt.addEventListener('input', () => {
+            ep.scenes[Number(txt.dataset.dialogueIdx)].dialogue = txt.value;
+          });
+        });
+      }
+
+      renderCinemaTimeline() {
+        const ep = this.state.currentEpisode;
+        const container = document.getElementById('cinema-timeline-list');
+        if (!ep || !container) return;
+
+        container.innerHTML = ep.scenes.map((sc, idx) => {
+          const active = idx === this.state.currentSceneIdx;
+          return `
+            <div data-jump-idx="${idx}" class="timeline-card cursor-pointer p-3 rounded-2xl bg-obsidian border ${active ? 'border-amber-400 bg-surface' : 'border-white/10 hover:border-white/25'} transition flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-lg ${sc.speakerRole === 'hero' ? 'bg-rose-600 text-white' : 'bg-amber-500 text-black'} text-xs font-black flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between text-[11px] font-black text-amber-300">
+                  <span>${sc.speakerName}</span>
+                  <span class="text-[10px] text-slate-400">${sc.cameraMotion}</span>
+                </div>
+                <p class="text-xs text-white font-bold truncate mt-0.5">${sc.dialogue}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.timeline-card').forEach(card => {
+          card.addEventListener('click', () => {
+            this.state.currentSceneIdx = Number(card.dataset.jumpIdx);
+            this.state.sceneProgress = 0;
+            this.state.transitionAlpha = 0.75;
+            this.renderCinemaTimeline();
+          });
+        });
+      }
+
+      renderVault() {
+        const countEl = document.getElementById('vault-badge-count');
+        const grid = document.getElementById('vault-episodes-grid');
+        countEl.textContent = this.state.episodesVault.length;
+
+        if (!this.state.episodesVault.length) {
+          grid.innerHTML = `
+            <div class="sm:col-span-2 text-center py-12 px-4 rounded-2xl bg-obsidian/60 border border-white/10 space-y-2">
+              <i class="fa-solid fa-film text-3xl text-slate-600"></i>
+              <h3 class="text-sm font-black text-white">مكتبة الحلقات فارغة حالياً</h3>
+              <p class="text-xs text-slate-400">احفظ أي حلقة باش تقدر ترجع ليها وتكمل عليها الحلقات الجاية.</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = this.state.episodesVault.map(ep => `
+          <div class="p-4 rounded-2xl bg-obsidian border border-white/10 hover:border-amber-500/40 transition flex gap-3.5 items-start">
+            <img src="${ep.scenes[0]?.sceneImage || BUILTIN_CAST_PRESETS[0].image}" alt="${ep.seriesTitle}" class="w-20 aspect-[9/14] rounded-xl object-cover shrink-0 border border-white/10">
+            <div class="flex-1 min-w-0 space-y-2">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">الحلقة ${ep.episodeNumber}</span>
+                <button data-del-ep="${ep.id}" class="btn-del-ep text-slate-500 hover:text-rose-400 text-xs" title="حذف">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+              <div>
+                <h4 class="text-sm font-black text-white truncate">${ep.seriesTitle}</h4>
+                <p class="text-xs text-slate-400 truncate">${ep.episodeTitle} • ${ep.characterName}</p>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button data-load-ep="${ep.id}" class="btn-load-ep px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white">
+                  <i class="fa-solid fa-play text-emerald-400 ml-1"></i> فتح
+                </button>
+                <button data-cont-ep="${ep.id}" class="btn-cont-ep px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white">
+                  <i class="fa-solid fa-forward-step ml-1"></i> كمل الحلقة الجاية
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('.btn-load-ep').forEach(b => {
+          b.addEventListener('click', () => this.loadEpisodeFromVault(b.dataset.loadEp, false));
+        });
+        grid.querySelectorAll('.btn-cont-ep').forEach(b => {
+          b.addEventListener('click', () => this.loadEpisodeFromVault(b.dataset.contEp, true));
+        });
+        grid.querySelectorAll('.btn-del-ep').forEach(b => {
+          b.addEventListener('click', () => this.deleteEpisodeFromVault(b.dataset.delEp));
+        });
+      }
+    }
+
+    // Bootstrap Application on Window Load
+    window.addEventListener('DOMContentLoaded', () => {
+      window.dramaStudio = new DramaStudioApp();
+    });
+  </script>
+</body>
+</html>
